@@ -1,0 +1,32 @@
+﻿version: "3.8"
+
+services:
+
+  solr:
+    image: solr:9
+    container_name: webstore-solr
+    ports:
+      - "8983:8983"
+    command:
+      - solr-precreate
+      - products
+
+  redis:
+    image: redis:7
+    container_name: webstore-redis
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ../WebStore
+    container_name: webstore-backend
+    ports:
+      - "5169:8080"
+    depends_on:
+      - solr
+      - redis
+    environment:
+      ConnectionStrings__DefaultConnection: Host=host.docker.internal;Port=5432;Database=webstore_db;Username=postgres;Password=besarta123
+
+      Redis__Connection: redis:6379
